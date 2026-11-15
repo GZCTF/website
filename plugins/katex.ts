@@ -1,13 +1,13 @@
 import remarkMath from "remark-math";
 import type { Options as RemarkMathOptions } from "remark-math";
-import rehypeKatex from "rehype-katex";
-import type { Options as RehypeKatexOptions } from "rehype-katex";
+import rehypeMath from "./rehype-math";
+import type { RehypeMathOptions } from "./rehype-math";
 import { createRequire } from "node:module";
 
 import type { RspressPlugin } from "@rspress/core";
 
 export interface RspressPluginKatexOptions
-  extends RemarkMathOptions, RehypeKatexOptions {}
+  extends RemarkMathOptions, RehypeMathOptions {}
 
 import { visit } from "unist-util-visit";
 import type { Plugin } from "unified";
@@ -39,7 +39,7 @@ export default function rspressPluginKatex(
     globalStyles: katexCss,
     markdown: {
       remarkPlugins: [[remarkMath, options], remarkCodeBlockToMath],
-      rehypePlugins: [[rehypeKatex, options]],
+      rehypePlugins: [[rehypeMath, options]],
     },
   };
 }

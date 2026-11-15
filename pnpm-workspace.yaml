@@ -1,3 +1,6 @@
 minimumReleaseAge: 0
 onlyBuiltDependencies:
   - core-js
+# micromark-extension-math pins katex ^0.16; force the site's 0.19 instead
+overrides:
+  katex: ^0.19.1
