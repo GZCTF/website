@@ -95,7 +95,9 @@ Here is a complete example of configuration:
     "KubernetesConfig": {
       // optional
       "Namespace": "gzctf-challenges",
-      "ConfigPath": "kube-config.yaml",
+      "KubeConfig": "kube-config.yaml",
+      "CpuRequestRatio": 0,
+      "MemoryRequestRatio": 0,
       "AllowCIDR": [
         // allow the cluster CIDR for LB
         "10.0.0.0/8"
@@ -119,9 +121,18 @@ Here is a complete example of configuration:
     "Provider": "None",
     "SiteKey": "...",
     "SecretKey": "...",
+    "FailureMode": "Deny",
     // optional
     "HashPow": {
       "Difficulty": 18
+    },
+    "Aliyun": {
+      "Region": "cn",
+      "Prefix": "...",
+      "SceneId": "...",
+      "AccessKeyId": "...",
+      "AccessKeySecret": "...",
+      "Endpoint": ""
     }
   },
   "ForwardedOptions": {
@@ -335,7 +346,9 @@ Docker Swarm is no longer supported since v1.8.0. Please use Kubernetes for bett
 #### Kubernetes
 
 - **Namespace:** Kubernetes namespace used to create challenge instances. The default value is `gzctf-challenges`.
-- **ConfigPath:** Kubernetes configuration file path used to connect to the cluster. The default value is `kube-config.yaml`.
+- **KubeConfig:** Kubernetes configuration file path used to connect to the cluster. The default value is `kube-config.yaml`.
+- **CpuRequestRatio:** Ratio of the CPU request to the CPU limit, from `0` to `1`. The default value `0` keeps the minimum request of `10m`.
+- **MemoryRequestRatio:** Ratio of the memory request to the memory limit, from `0` to `1`. The default value `0` keeps the minimum request of `32Mi`.
 - **AllowCIDR:** CIDR whitelist that is allowed to access Pods.
 - **DNS:** Custom DNS server list.
 
@@ -431,15 +444,16 @@ Please make sure that the password does not contain special characters (such as 
 
 Configure the CAPTCHA used for user registration, account recovery and password login, optional. Passkey login does not require a CAPTCHA.
 
-- **Provider:** CAPTCHA provider, can be `None`, `HashPow` or `CloudflareTurnstile`
-- **SiteKey:** CAPTCHA Sitekey
-- **SecretKey:** CAPTCHA Secretkey
+- **Provider:** CAPTCHA provider, can be `None`, `HashPow`, `CloudflareTurnstile` or `Aliyun`
+- **SiteKey:** Cloudflare Turnstile site key
+- **SecretKey:** Cloudflare Turnstile secret key
+- **FailureMode:** Behavior when Aliyun Captcha verification is unavailable, can be `Deny` (default) or `Allow`. It applies to HTTP 5xx, 429 and network errors; a failed verification is always rejected.
 
 :::tip
 
 To ensure security and avoid malicious registration and email consumption, it is strongly recommended to enable the CAPTCHA function.
 
-It is recommended to use the `CloudflareTurnstile` CAPTCHA provider, [related documentation](https://www.cloudflare.com/application-services/products/turnstile/).
+It is recommended to use the `CloudflareTurnstile` or `Aliyun` CAPTCHA provider. See the [Cloudflare Turnstile documentation](https://www.cloudflare.com/application-services/products/turnstile/) and the [Alibaba Cloud Captcha documentation](https://www.alibabacloud.com/product/captcha).
 
 :::
 
@@ -455,13 +469,30 @@ Configure the HashPow captcha related information, optional.
 
 - **Difficulty:** Difficulty of HashPow captcha, used to specify the number of leading zeros in the hash bits. The available range is from 8 to 48.
 
+#### Aliyun
+
+Configure Aliyun Captcha 2.0, optional. Set `Provider` to `Aliyun` to enable it.
+
+- **Region:** Aliyun region, can be `cn` (default) or `sgp`.
+- **Prefix:** Aliyun Captcha prefix.
+- **SceneId:** Aliyun Captcha scene ID.
+- **AccessKeyId:** Aliyun AccessKey ID used for server-side verification.
+- **AccessKeySecret:** Aliyun AccessKey secret used for server-side verification.
+- **Endpoint:** Optional custom verification endpoint. Defaults to `captcha.cn-shanghai.aliyuncs.com` for `cn` and `captcha.ap-southeast-1.aliyuncs.com` for `sgp`.
+
+:::info
+
+All fields except `Endpoint` are required. If the configuration is incomplete, Aliyun Captcha verification is skipped.
+
+:::
+
 #### GoogleRecaptcha
 
 :::warning
 
 **Removed in v1.2.2.** The Google ReCaptcha support was removed due to the lack of maintenance of the upstream dependency.
 
-Please use the `CloudflareTurnstile` CAPTCHA provider instead.
+Please use the `CloudflareTurnstile` or `Aliyun` CAPTCHA provider instead.
 
 :::
 

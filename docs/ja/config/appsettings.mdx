@@ -95,7 +95,9 @@
     "KubernetesConfig": {
       // optional
       "Namespace": "gzctf-challenges",
-      "ConfigPath": "kube-config.yaml",
+      "KubeConfig": "kube-config.yaml",
+      "CpuRequestRatio": 0,
+      "MemoryRequestRatio": 0,
       "AllowCIDR": [
         // allow the cluster CIDR for LB
         "10.0.0.0/8"
@@ -119,9 +121,18 @@
     "Provider": "None",
     "SiteKey": "...",
     "SecretKey": "...",
+    "FailureMode": "Deny",
     // optional
     "HashPow": {
       "Difficulty": 18
+    },
+    "Aliyun": {
+      "Region": "cn",
+      "Prefix": "...",
+      "SceneId": "...",
+      "AccessKeyId": "...",
+      "AccessKeySecret": "...",
+      "Endpoint": ""
     }
   },
   "ForwardedOptions": {
@@ -335,7 +346,9 @@ Docker Swarm は v1.8.0 以降サポートされなくなりました。より�
 #### Kubernetes
 
 - **Namespace:** Kubernetes の名前空間。チャレンジインスタンスを作成するための名前空間で、デフォルトは`gzctf-challenges`です。
-- **ConfigPath:** Kubernetes の設定ファイルのパス。クラスタに接続するために使用します。デフォルトは`kube-config.yaml`です。
+- **KubeConfig:** Kubernetes の設定ファイルのパス。クラスタに接続するために使用します。デフォルトは`kube-config.yaml`です。
+- **CpuRequestRatio:** CPU リクエストと CPU リミットの比率。`0` から `1` の範囲で指定します。デフォルトの `0` は最小リクエスト `10m` を維持します。
+- **MemoryRequestRatio:** メモリリクエストとメモリリミットの比率。`0` から `1` の範囲で指定します。デフォルトの `0` は最小リクエスト `32Mi` を維持します。
 - **AllowCIDR:** Pod へのアクセスを許可する CIDR ホワイトリスト。
 - **DNS:** クラスタ DNS を避けるためのカスタム DNS サーバーリスト。
 
@@ -431,15 +444,16 @@ GZCTF はチャレンジの Namespace に `gzctf-network-open` と `gzctf-networ
 
 ここでは、登録、アカウントの回復、パスワードによるログインに使用する CAPTCHA を設定します。設定は任意です。パスキーによるログインでは CAPTCHA は不要です。
 
-- **Provider:** キャプチャのプロバイダ。`None`、`HashPow`または`CloudflareTurnstile`を選択できます。
-- **SiteKey:** キャプチャの Sitekey
-- **SecretKey:** キャプチャの Secretkey
+- **Provider:** キャプチャのプロバイダ。`None`、`HashPow`、`CloudflareTurnstile`、`Aliyun` を選択できます。
+- **SiteKey:** Cloudflare Turnstile の Sitekey
+- **SecretKey:** Cloudflare Turnstile の Secretkey
+- **FailureMode:** Aliyun Captcha の検証サービスが利用できない場合の動作。`Deny`（デフォルト）または `Allow` を選択できます。HTTP 5xx、429、ネットワークエラーに適用され、検証自体の失敗は常に拒否されます。
 
 :::tip
 
 安全性を確保し、プラットフォームが悪意のある登録やメールのクォータ消費などの問題に巻き込まれないようにするため、キャプチャ機能の有効化を強くお勧めします。
 
-`CloudflareTurnstile` キャプチャプロバイダーの使用を推奨します。[関連文書](https://www.cloudflare.com/application-services/products/turnstile/)。
+`CloudflareTurnstile` または `Aliyun` の CAPTCHA プロバイダの使用を推奨します。詳細は [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) および [Alibaba Cloud Captcha](https://www.alibabacloud.com/product/captcha) を参照してください。
 
 :::
 
@@ -455,13 +469,30 @@ HashPow キャプチャの関連情報を設定します。オプションです
 
 - **Difficulty:** HashPow キャプチャの難易度。ハッシュビットの先頭にあるゼロの数を指定するために使用されます。利用可能な範囲は 8 から 48 です。
 
+#### Aliyun
+
+Alibaba Cloud Captcha 2.0 を設定します。任意です。`Provider` を `Aliyun` に設定すると有効になります。
+
+- **Region:** Alibaba Cloud のリージョン。`cn`（デフォルト）または `sgp`。
+- **Prefix:** Alibaba Cloud Captcha のプレフィックス。
+- **SceneId:** Alibaba Cloud Captcha のシーン ID。
+- **AccessKeyId:** サーバー側の検証に使用する Alibaba Cloud AccessKey ID。
+- **AccessKeySecret:** サーバー側の検証に使用する Alibaba Cloud AccessKey Secret。
+- **Endpoint:** 任意のカスタム検証エンドポイント。`cn` のデフォルトは `captcha.cn-shanghai.aliyuncs.com`、`sgp` のデフォルトは `captcha.ap-southeast-1.aliyuncs.com`。
+
+:::info
+
+`Endpoint` を除くすべてのフィールドが必須です。設定が不完全な場合、Aliyun Captcha の検証はスキップされます。
+
+:::
+
 #### GoogleRecaptcha
 
 :::warning
 
 **v1.2.2 で削除されました。** 上流依存関係のメンテナンス不足のため、Google ReCaptcha のサポートは削除されました。
 
-代わりに `CloudflareTurnstile` CAPTCHA プロバイダをご利用ください。
+代わりに `CloudflareTurnstile` または `Aliyun` CAPTCHA プロバイダをご利用ください。
 
 :::
 

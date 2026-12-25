@@ -54,7 +54,7 @@ You will need to install Docker and docker-compose to get started with GZCTF. Yo
        }
      },
      "CaptchaConfig": {
-       "Provider": "None", // or "CloudflareTurnstile" or "HashPow"
+       "Provider": "None", // or "CloudflareTurnstile", "HashPow", or "Aliyun"
        "SiteKey": "<Your SITE_KEY>",
        "SecretKey": "<Your SECRET_KEY>"
      },
@@ -130,7 +130,7 @@ docker compose exec db psql -U postgres
 ```
 
 ```bash
-psql (15.2)
+psql (19.0)
 Type "help" for help.
 
 postgres=# \c gzctf

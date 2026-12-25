@@ -95,7 +95,9 @@
     "KubernetesConfig": {
       // optional
       "Namespace": "gzctf-challenges",
-      "ConfigPath": "kube-config.yaml",
+      "KubeConfig": "kube-config.yaml",
+      "CpuRequestRatio": 0,
+      "MemoryRequestRatio": 0,
       "AllowCIDR": [
         // allow the cluster CIDR for LB
         "10.0.0.0/8"
@@ -119,9 +121,18 @@
     "Provider": "None",
     "SiteKey": "...",
     "SecretKey": "...",
+    "FailureMode": "Deny",
     // optional
     "HashPow": {
       "Difficulty": 18
+    },
+    "Aliyun": {
+      "Region": "cn",
+      "Prefix": "...",
+      "SceneId": "...",
+      "AccessKeyId": "...",
+      "AccessKeySecret": "...",
+      "Endpoint": ""
     }
   },
   "ForwardedOptions": {
@@ -351,7 +362,9 @@ GZCTF 支持指标和分布式追踪。您可以配置您想要使用的提供�
 #### Kubernetes
 
 - **Namespace:** Kubernetes 命名空间，用于创建题目实例的命名空间，默认为 `gzctf-challenges`
-- **ConfigPath:** Kubernetes 配置文件路径，用于连接集群，默认为 `kube-config.yaml`
+- **KubeConfig:** Kubernetes 配置文件路径，用于连接集群，默认为 `kube-config.yaml`
+- **CpuRequestRatio:** CPU 请求量与限制值的比例，取值范围为 `0` 到 `1`。默认值 `0` 会保留 `10m` 的最小请求量
+- **MemoryRequestRatio:** 内存请求量与限制值的比例，取值范围为 `0` 到 `1`。默认值 `0` 会保留 `32Mi` 的最小请求量
 - **AllowCIDR:** 允许访问 Pod 的 CIDR 白名单
 - **DNS:** 避免使用集群 DNS 的自定义 DNS 服务器列表
 
@@ -445,15 +458,16 @@ GZCTF 会在题目的 Namespace 下创建名为 `gzctf-network-open` 和 `gzctf-
 
 此处配置验证码相关信息，用于注册、找回账号和密码登录时的验证码验证，可选项。通行密钥登录无需验证码。
 
-- **Provider:** 验证码提供商，可选 `None`、`HashPow` 或 `CloudflareTurnstile`
-- **SiteKey:** 验证码 Sitekey
-- **SecretKey:** 验证码 Secretkey
+- **Provider:** 验证码提供商，可选 `None`、`HashPow`、`CloudflareTurnstile` 或 `Aliyun`
+- **SiteKey:** Cloudflare Turnstile 的 Sitekey
+- **SecretKey:** Cloudflare Turnstile 的 Secretkey
+- **FailureMode:** 阿里云验证码校验服务不可用时的处理方式，可选 `Deny`（默认）或 `Allow`。仅适用于 HTTP 5xx、429 和网络错误；验证本身失败时始终拒绝。
 
 :::tip
 
 为确保安全性、避免平台被恶意注册、消耗邮件额度等问题，强烈建议开启验证码功能。
 
-建议首选 `CloudflareTurnstile` 验证码提供商，[相关文档](https://www.cloudflare.com/application-services/products/turnstile/)。
+建议首选 `CloudflareTurnstile` 或 `Aliyun` 验证码提供商，相关文档见 [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) 与 [阿里云验证码](https://www.aliyun.com/product/captcha)。
 
 :::
 
@@ -469,13 +483,30 @@ GZCTF 会在题目的 Namespace 下创建名为 `gzctf-network-open` 和 `gzctf-
 
 - **Difficulty:** HashPow 验证码的难度，用于指定哈希二进制前导零位数，范围为 8 至 48。
 
+#### Aliyun
+
+配置阿里云验证码 2.0，可选项。将 `Provider` 设置为 `Aliyun` 后启用。
+
+- **Region:** 阿里云地域，可选 `cn`（默认）或 `sgp`。
+- **Prefix:** 阿里云验证码前缀。
+- **SceneId:** 阿里云验证码场景 ID。
+- **AccessKeyId:** 用于服务端校验的阿里云 AccessKey ID。
+- **AccessKeySecret:** 用于服务端校验的阿里云 AccessKey Secret。
+- **Endpoint:** 可选的自定义校验地址。`cn` 默认使用 `captcha.cn-shanghai.aliyuncs.com`，`sgp` 默认使用 `captcha.ap-southeast-1.aliyuncs.com`。
+
+:::info
+
+当 `Provider` 设置为 `Aliyun` 时，除 `Endpoint` 外的字段均为必填项。如果配置不完整，阿里云验证码校验会被跳过。
+
+:::
+
 #### GoogleRecaptcha
 
 :::warning
 
 **已于 v1.2.2 移除。** 由于上游依赖缺少维护，Google ReCaptcha 的支持已被移除。
 
-请使用 `CloudflareTurnstile` 作为验证码提供商。
+请使用 `CloudflareTurnstile` 或 `Aliyun` 作为验证码提供商。
 
 :::
 
