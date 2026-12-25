@@ -2,6 +2,7 @@ import { defineConfig } from "@rspress/core";
 import pluginSitemap from "rspress-plugin-sitemap";
 import { pluginOpenGraph } from "rsbuild-plugin-open-graph";
 import katex from "./plugins/katex";
+import scalar from "./plugins/scalar";
 
 const PUBLIC_URL = process.env.PUBLIC_URL || "https://gzctf.gzti.me";
 
@@ -14,6 +15,7 @@ export default defineConfig({
   llms: true,
   plugins: [
     katex(),
+    scalar(),
     pluginSitemap({
       domain: PUBLIC_URL,
     }),
