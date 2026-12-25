@@ -2,5 +2,7 @@ minimumReleaseAge: 0
 onlyBuiltDependencies:
   - core-js
 # micromark-extension-math pins katex ^0.16; force the site's 0.19 instead
+# unhead 2.x pins parse5 ^7; force the patched 8.1.1 instead
 overrides:
-  katex: ^0.19.1
+  katex: ^0.19.2
+  parse5: ^8.1.1
